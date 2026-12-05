@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         TextView tvOpt = new TextView(this);
         tvOpt.setText("\n--- TỐI ƯU HÓA HỆ THỐNG ---");
         tvOpt.setTextSize(18f);
-        tvOpt.setTextColor(0xFF00FF00); // Màu xanh lá
+        tvOpt.setTextColor(0xFF00FF00);
         ll.addView(tvOpt);
 
         Button btnClearRam = new Button(this);
@@ -184,4 +184,4 @@ public class MainActivity extends Activity {
             finish();
         }
     }
-            }
+                   }
