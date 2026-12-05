@@ -22,55 +22,69 @@ public class OverlayView extends View {
     @Override protected void onDraw(Canvas c) {
         int cx = getWidth() / 2;
         int cy = getHeight() / 2;
+        int radius = MainActivity.circleRadius;
 
         if (MainActivity.practiceMode) drawPractice(c);
 
+        // 1. VẼ VÒNG TRÒN 360 ĐỘ (Màu đỏ, viền dày)
+        Paint circlePaint = new Paint();
+        circlePaint.setColor(0xCCFF0000); // Đỏ đậm
+        circlePaint.setStyle(Paint.Style.STROKE);
+        circlePaint.setStrokeWidth(5f);
+        circlePaint.setAntiAlias(true);
+        c.drawCircle(cx, cy, radius, circlePaint);
+
+        // 2. VẠCH CHỮ HEAD NẰM TRÊN ĐỈNH VÒNG TRÒN
+        int headY = cy - radius; // Tọa độ Y của đỉnh vòng tròn
+        Paint headPaint = new Paint();
+        headPaint.setColor(Color.CYAN); // Màu xanh lơ
+        headPaint.setStyle(Paint.Style.STROKE);
+        headPaint.setStrokeWidth(4f);
+        headPaint.setAntiAlias(true);
+        
+        // Vẽ 2 vạch chữ V chỉ vào đầu
+        c.drawLine(cx - 25, headY - 25, cx, headY, headPaint);
+        c.drawLine(cx + 25, headY - 25, cx, headY, headPaint);
+
+        Paint txtHead = new Paint();
+        txtHead.setColor(Color.CYAN);
+        txtHead.setTextSize(35f);
+        txtHead.setFakeBoldText(true);
+        txtHead.setAntiAlias(true);
+        txtHead.setTextAlign(Paint.Align.CENTER);
+        c.drawText("Head", cx, headY - 35, txtHead);
+
+        // 3. TÂM NGẮM Ở GIỮA (CHEST)
         if (MainActivity.showChest) {
             Paint chest = new Paint();
             chest.setColor(Color.GREEN);
             chest.setStyle(Paint.Style.STROKE);
-            chest.setStrokeWidth(3f);
+            chest.setStrokeWidth(4f);
             chest.setAntiAlias(true);
 
-            c.drawLine(cx - 45, cy, cx + 45, cy, chest);
-            c.drawLine(cx, cy - 45, cx, cy + 45, chest);
-            c.drawCircle(cx, cy, 40, chest);
+            c.drawLine(cx - 30, cy, cx + 30, cy, chest);
+            c.drawLine(cx, cy - 30, cx, cy + 30, chest);
+            c.drawCircle(cx, cy, 15, chest);
         }
 
-        int headY = cy - MainActivity.headDistance;
-        if (MainActivity.showHead) {
-            Paint head = new Paint();
-            head.setColor(0xCC00FFFF);
-            head.setStyle(Paint.Style.STROKE);
-            head.setStrokeWidth(2.5f);
-            head.setAntiAlias(true);
-
-            c.drawLine(cx - 30, headY + 12, cx - 30, headY, head);
-            c.drawLine(cx - 30, headY, cx + 30, headY, head);
-            c.drawLine(cx + 30, headY, cx + 30, headY + 12, head);
-
-            Paint txt = new Paint();
-            txt.setColor(0xCC00FFFF);
-            txt.setTextSize(18f);
-            txt.setAntiAlias(true);
-            c.drawText("HEAD", cx + 40, headY + 5, txt);
-        }
-
+        // 4. MŨI TÊN RECOIL (Từ tâm chỉ lên Head)
         if (MainActivity.showRecoil) {
             Paint arrow = new Paint();
-            arrow.setColor(0x80FFAA00);
+            arrow.setColor(0x80FFAA00); // Vàng cam
             arrow.setStyle(Paint.Style.STROKE);
-            arrow.setStrokeWidth(3f);
+            arrow.setStrokeWidth(5f);
             arrow.setAntiAlias(true);
 
-            c.drawLine(cx, cy - 10, cx, headY + 10, arrow);
-            c.drawLine(cx, headY + 10, cx - 7, headY + 20, arrow);
-            c.drawLine(cx, headY + 10, cx + 7, headY + 20, arrow);
+            c.drawLine(cx, cy - 20, cx, headY + 10, arrow);
+            // Đầu mũi tên
+            c.drawLine(cx, headY + 10, cx - 12, headY + 35, arrow);
+            c.drawLine(cx, headY + 10, cx + 12, headY + 35, arrow);
 
+            // Vẽ đường giật (Recoil pattern)
             Paint pathPaint = new Paint();
             pathPaint.setColor(0x60FFAA00);
             pathPaint.setStyle(Paint.Style.STROKE);
-            pathPaint.setStrokeWidth(3f);
+            pathPaint.setStrokeWidth(4f);
             pathPaint.setAntiAlias(true);
 
             int[][] pattern = RecoilProfile.get(MainActivity.currentGun);
@@ -80,32 +94,9 @@ public class OverlayView extends View {
                 p.lineTo(cx + d[0], cy + d[1]);
             }
             c.drawPath(p, pathPaint);
-
-            Paint gunTxt = new Paint();
-            gunTxt.setColor(0xAAFFAA00);
-            gunTxt.setTextSize(20f);
-            c.drawText("Recoil: " + MainActivity.currentGun, 30, cy + 180, gunTxt);
         }
 
-        if (MainActivity.showGuide) {
-            Paint g = new Paint();
-            g.setColor(0xCCFFFFFF);
-            g.setTextSize(22f);
-            g.setAntiAlias(true);
-
-            String[] lines = {
-                "Sens: Gen 95 / RD 92 / 2x 87",
-                "4x 78 / Sniper 55",
-                "Vuốt NGẮN + NHANH",
-                "Gần 1.5cm | Trung 2.5 | Xa 4cm",
-            };
-            int gy = getHeight() - 140;
-            for (String s : lines) {
-                c.drawText(s, 30, gy, g);
-                gy += 30;
-            }
-        }
-
+        // 5. BOX ĐỊCH (Nếu detect được)
         if (MainActivity.showBox && !targets.isEmpty()) {
             Paint box = new Paint();
             box.setColor(Color.RED);
@@ -123,23 +114,14 @@ public class OverlayView extends View {
         p.setColor(0x40FFFFFF);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2f);
-
         int[] ys = { getHeight() * 2/3, getHeight() / 2, getHeight() / 3 };
         int[] rs = { 80, 55, 35 };
-        String[] labels = {"XA", "TRUNG", "GẦN"};
-
         for (int i = 0; i < 3; i++) {
             int cx = getWidth() / 2;
             int cy = ys[i];
             int r = rs[i];
-
             c.drawCircle(cx, cy, r, p);
             c.drawCircle(cx, cy - r/2, r/4, p);
-
-            Paint t = new Paint(p);
-            t.setColor(0x60FFFFFF);
-            t.setTextSize(20f);
-            c.drawText(labels[i], cx - 30, cy + r + 30, t);
         }
     }
-    }
+                }
