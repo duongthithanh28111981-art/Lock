@@ -13,19 +13,19 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private static final int REQ_OVERLAY = 1;
     private static final int REQ_CAPTURE = 2;
     private MediaProjectionManager mpm;
 
+    // Cấu hình toàn cục
     public static boolean showChest    = true;
-    public static boolean showHead     = true;
     public static boolean showRecoil   = true;
     public static boolean showBox      = true;
-    public static boolean showGuide    = true;
     public static boolean practiceMode = false;
-    public static int     headDistance = 55;
+    public static int     circleRadius = 180; // Bán kính vòng tròn 360
     public static String  currentGun   = "AK";
 
     @Override protected void onCreate(Bundle b) {
@@ -37,24 +37,56 @@ public class MainActivity extends Activity {
         ll.setPadding(48, 48, 48, 48);
 
         TextView title = new TextView(this);
-        title.setText("DucThang AimLock v1.0\nOverlay cho Free Fire (no-root)");
+        title.setText("DucThang AimLock v2.0\nOverlay Free Fire (no-root)");
         title.setTextSize(22f);
         ll.addView(title);
 
+        // ================= PHẦN TỐI ƯU HỆ THỐNG =================
+        TextView tvOpt = new TextView(this);
+        tvOpt.setText("\n--- TỐI ƯU HÓA HỆ THỐNG ---");
+        tvOpt.setTextSize(18f);
+        tvOpt.setTextColor(0xFF00FF00); // Màu xanh lá
+        ll.addView(tvOpt);
+
+        Button btnClearRam = new Button(this);
+        btnClearRam.setText("Dọn RAM & Tắt App Ngầm");
+        btnClearRam.setOnClickListener(v -> {
+            Optimizer.clearRam(this);
+            Toast.makeText(this, "Đã dọn RAM, giảm lag!", Toast.LENGTH_SHORT).show();
+        });
+        ll.addView(btnClearRam);
+
+        Button btnClearCache = new Button(this);
+        btnClearCache.setText("Xóa Cache Rác");
+        btnClearCache.setOnClickListener(v -> {
+            Optimizer.clearCache(this);
+            Toast.makeText(this, "Đã xóa cache hệ thống!", Toast.LENGTH_SHORT).show();
+        });
+        ll.addView(btnClearCache);
+
+        Button btnPerf = new Button(this);
+        btnPerf.setText("Bật Chế độ Hiệu Năng Cao");
+        btnPerf.setOnClickListener(v -> {
+            Optimizer.enablePerformanceMode(this);
+            Toast.makeText(this, "Đã bật Performance Mode!", Toast.LENGTH_SHORT).show();
+        });
+        ll.addView(btnPerf);
+        // ==========================================================
+
+        TextView tvSettings = new TextView(this);
+        tvSettings.setText("\n--- CÀI ĐẶT OVERLAY ---");
+        tvSettings.setTextSize(18f);
+        tvSettings.setTextColor(0xFF00FF00);
+        ll.addView(tvSettings);
+
         Switch swChest = new Switch(this);
-        swChest.setText("Crosshair CHEST (ngực)");
+        swChest.setText("Tâm ngắm CHEST (xanh lá)");
         swChest.setChecked(showChest);
         swChest.setOnCheckedChangeListener((v, c) -> showChest = c);
         ll.addView(swChest);
 
-        Switch swHead = new Switch(this);
-        swHead.setText("HEAD marker (vạch đầu)");
-        swHead.setChecked(showHead);
-        swHead.setOnCheckedChangeListener((v, c) -> showHead = c);
-        ll.addView(swHead);
-
         Switch swRecoil = new Switch(this);
-        swRecoil.setText("Recoil arrow + profile súng");
+        swRecoil.setText("Mũi tên Recoil + Profile súng");
         swRecoil.setChecked(showRecoil);
         swRecoil.setOnCheckedChangeListener((v, c) -> showRecoil = c);
         ll.addView(swRecoil);
@@ -65,35 +97,31 @@ public class MainActivity extends Activity {
         swBox.setOnCheckedChangeListener((v, c) -> showBox = c);
         ll.addView(swBox);
 
-        Switch swGuide = new Switch(this);
-        swGuide.setText("Sens guide (góc phải dưới)");
-        swGuide.setChecked(showGuide);
-        swGuide.setOnCheckedChangeListener((v, c) -> showGuide = c);
-        ll.addView(swGuide);
-
         Switch swPractice = new Switch(this);
         swPractice.setText("Practice mode (bia tập)");
         swPractice.setChecked(practiceMode);
         swPractice.setOnCheckedChangeListener((v, c) -> practiceMode = c);
         ll.addView(swPractice);
 
-        TextView tvHd = new TextView(this);
-        tvHd.setText("HEAD distance: " + headDistance + "px");
-        ll.addView(tvHd);
+        // Thanh trượt chỉnh bán kính vòng tròn 360
+        TextView tvRadius = new TextView(this);
+        tvRadius.setText("Bán kính vòng tròn 360: " + circleRadius + "px");
+        ll.addView(tvRadius);
 
-        SeekBar sb = new SeekBar(this);
-        sb.setMax(120);
-        sb.setProgress(headDistance);
-        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        SeekBar sbRadius = new SeekBar(this);
+        sbRadius.setMax(500);
+        sbRadius.setProgress(circleRadius);
+        sbRadius.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar s, int p, boolean u) {
-                headDistance = Math.max(10, p);
-                tvHd.setText("HEAD distance: " + headDistance + "px");
+                circleRadius = Math.max(50, p);
+                tvRadius.setText("Bán kính vòng tròn 360: " + circleRadius + "px");
             }
             public void onStartTrackingTouch(SeekBar s) {}
             public void onStopTrackingTouch(SeekBar s) {}
         });
-        ll.addView(sb);
+        ll.addView(sbRadius);
 
+        // Chọn súng
         TextView tvGun = new TextView(this);
         tvGun.setText("Súng (recoil profile): " + currentGun);
         ll.addView(tvGun);
@@ -111,6 +139,7 @@ public class MainActivity extends Activity {
         }
         ll.addView(gunRow);
 
+        // Nút bật Overlay & Start
         Button b1 = new Button(this);
         b1.setText("1. Cấp quyền Overlay");
         b1.setOnClickListener(v -> {
@@ -133,14 +162,10 @@ public class MainActivity extends Activity {
 
         TextView guide = new TextView(this);
         guide.setText("\nCách dùng:\n" +
-            "• Aim CHEST (crosshair xanh) lên ngực địch\n" +
-            "• Spray → recoil đưa tâm lên HEAD (cyan)\n" +
-            "• Viên 3-5 chạm đầu = headshot\n" +
-            "• Chỉnh HEAD distance khớp khoảng cách\n" +
-            "• Practice mode để tập trước\n\n" +
-            "Sens gợi ý:\n" +
-            "Gen 95 / RD 92 / 2x 87 / 4x 78 / Sniper 55\n" +
-            "Vuốt NGẮN + NHANH");
+            "• Aim tâm xanh vào ngực địch.\n" +
+            "• Chỉnh bán kính vòng tròn đỏ vừa với thân địch.\n" +
+            "• Vạch HEAD (xanh lơ) sẽ tự nằm trên đỉnh vòng tròn.\n" +
+            "• Bắn -> Đạn giật lên đúng đầu địch.");
         guide.setTextSize(14f);
         ll.addView(guide);
 
@@ -159,4 +184,4 @@ public class MainActivity extends Activity {
             finish();
         }
     }
-          }
+            }
