@@ -22,11 +22,16 @@ public class OverlayView extends View {
     @Override protected void onDraw(Canvas c) {
         int cx = getWidth() / 2;
         int cy = getHeight() / 2;
-        int radius = MainActivity.circleRadius;
+        
+        // Tự động giới hạn bán kính: Không cho vẽ tràn ra ngoài mép màn hình
+        int maxRadius = Math.min(cx, cy) - 20; // Trừ hao 20px cho mép
+        int radius = Math.min(MainActivity.circleRadius, maxRadius);
+        
+        if (radius < 50) radius = 50; // Đảm bảo vòng tròn luôn hiện
 
         if (MainActivity.practiceMode) drawPractice(c);
 
-        // 1. VẼ VÒNG TRÒN 360 ĐỘ (Màu đỏ, viền dày)
+        // 1. VẼ VÒNG TRÒN 360 ĐỘ
         Paint circlePaint = new Paint();
         circlePaint.setColor(0xCCFF0000); // Đỏ đậm
         circlePaint.setStyle(Paint.Style.STROKE);
@@ -34,15 +39,14 @@ public class OverlayView extends View {
         circlePaint.setAntiAlias(true);
         c.drawCircle(cx, cy, radius, circlePaint);
 
-        // 2. VẠCH CHỮ HEAD NẰM TRÊN ĐỈNH VÒNG TRÒN
-        int headY = cy - radius; // Tọa độ Y của đỉnh vòng tròn
+        // 2. VẠCH CHỮ HEAD
+        int headY = cy - radius; 
         Paint headPaint = new Paint();
-        headPaint.setColor(Color.CYAN); // Màu xanh lơ
+        headPaint.setColor(Color.CYAN); 
         headPaint.setStyle(Paint.Style.STROKE);
         headPaint.setStrokeWidth(4f);
         headPaint.setAntiAlias(true);
         
-        // Vẽ 2 vạch chữ V chỉ vào đầu
         c.drawLine(cx - 25, headY - 25, cx, headY, headPaint);
         c.drawLine(cx + 25, headY - 25, cx, headY, headPaint);
 
@@ -52,7 +56,9 @@ public class OverlayView extends View {
         txtHead.setFakeBoldText(true);
         txtHead.setAntiAlias(true);
         txtHead.setTextAlign(Paint.Align.CENTER);
-        c.drawText("Head", cx, headY - 35, txtHead);
+        // Nếu vạch Head sát mép trên quá thì đẩy chữ xuống một chút
+        int textY = (headY - 35 < 50) ? headY + 50 : headY - 35; 
+        c.drawText("Head", cx, textY, txtHead);
 
         // 3. TÂM NGẮM Ở GIỮA (CHEST)
         if (MainActivity.showChest) {
@@ -67,20 +73,18 @@ public class OverlayView extends View {
             c.drawCircle(cx, cy, 15, chest);
         }
 
-        // 4. MŨI TÊN RECOIL (Từ tâm chỉ lên Head)
+        // 4. MŨI TÊN RECOIL
         if (MainActivity.showRecoil) {
             Paint arrow = new Paint();
-            arrow.setColor(0x80FFAA00); // Vàng cam
+            arrow.setColor(0x80FFAA00); 
             arrow.setStyle(Paint.Style.STROKE);
             arrow.setStrokeWidth(5f);
             arrow.setAntiAlias(true);
 
             c.drawLine(cx, cy - 20, cx, headY + 10, arrow);
-            // Đầu mũi tên
             c.drawLine(cx, headY + 10, cx - 12, headY + 35, arrow);
             c.drawLine(cx, headY + 10, cx + 12, headY + 35, arrow);
 
-            // Vẽ đường giật (Recoil pattern)
             Paint pathPaint = new Paint();
             pathPaint.setColor(0x60FFAA00);
             pathPaint.setStyle(Paint.Style.STROKE);
@@ -96,7 +100,7 @@ public class OverlayView extends View {
             c.drawPath(p, pathPaint);
         }
 
-        // 5. BOX ĐỊCH (Nếu detect được)
+        // 5. BOX ĐỊCH
         if (MainActivity.showBox && !targets.isEmpty()) {
             Paint box = new Paint();
             box.setColor(Color.RED);
@@ -124,4 +128,4 @@ public class OverlayView extends View {
             c.drawCircle(cx, cy - r/2, r/4, p);
         }
     }
-                       }
+        }
